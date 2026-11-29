@@ -20,5 +20,4 @@
         <p>Belum ada proyek.</p>
     @endforelse
 
-    {{ $projects->links('pagination::simple-default') }}
 @endsection

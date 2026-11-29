@@ -13,11 +13,18 @@
         button { margin-top: 1rem; padding: .5rem 1rem; cursor: pointer; }
         .error { color: #b00020; font-size: .9rem; }
         .flash { background: #e6f4ea; padding: .5rem 1rem; margin-bottom: 1rem; }
+        .card { border: 1px solid #ddd; padding: .5rem 1rem; margin-bottom: .75rem; border-radius: 6px; }
     </style>
 </head>
 <body>
     <nav>
         <strong>Garuda-Hub</strong>
+        <a href="{{ route('projects.index') }}">Proyek</a>
+        @auth
+            @if (auth()->user()->role === 'client')
+                <a href="{{ route('projects.create') }}">Buat Proyek</a>
+            @endif
+        @endauth
         <span class="spacer"></span>
         @auth
             <a href="{{ route('dashboard') }}">Dashboard</a>
