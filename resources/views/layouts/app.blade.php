@@ -6,7 +6,7 @@
     <title>@yield('title', 'Garuda-Hub')</title>
     <style>
         body { font-family: system-ui, sans-serif; max-width: 900px; margin: 0 auto; padding: 1rem; }
-        nav { display: flex; gap: 1rem; align-items: center; padding-bottom: .75rem; border-bottom: 1px solid #ddd; margin-bottom: 1.5rem; }
+        nav { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; padding-bottom: .75rem; border-bottom: 1px solid #ddd; margin-bottom: 1.5rem; }
         nav .spacer { flex: 1; }
         label { display: block; margin-top: .75rem; }
         input, select, textarea { width: 100%; padding: .5rem; box-sizing: border-box; }
@@ -27,7 +27,6 @@
         @endauth
         <span class="spacer"></span>
         @auth
-            <a href="{{ route('dashboard') }}">Dashboard</a>
             <span>{{ auth()->user()->name }} ({{ auth()->user()->role }})</span>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BidController;
 use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,13 +16,17 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
 });
 
 Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
 
 Route::middleware(['auth', 'role:client'])->group(function () {
     Route::resource('projects', ProjectController::class)->except(['index', 'show']);
+    Route::post('/bids/{bid}/pick', [BidController::class, 'pick'])->name('bids.pick');
+});
+
+Route::middleware(['auth', 'role:developer'])->group(function () {
+    Route::post('/projects/{project}/bids', [BidController::class, 'store'])->name('bids.store');
 });
 
 Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');

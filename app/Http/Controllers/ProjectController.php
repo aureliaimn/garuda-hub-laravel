@@ -7,19 +7,9 @@ use Illuminate\Http\Request;
 
 class ProjectController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        $projects = Project::with('client')
-            ->withCount('bids')
-            ->when($request->q, function ($query, $q) {
-                $query->where(function ($w) use ($q) {
-                    $w->where('title', 'like', "%{$q}%")
-                      ->orWhere('category', 'like', "%{$q}%");
-                });
-            })
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+        $projects = Project::with('client')->withCount('bids')->latest()->get();
 
         return view('projects.index', compact('projects'));
     }
@@ -44,7 +34,19 @@ class ProjectController extends Controller
     {
         $project->load('client')->loadCount('bids');
 
-        return view('projects.show', compact('project'));
+        $user = auth()->user();
+        $bids = collect();
+        $myBid = null;
+
+        if ($user) {
+            if ((int) $user->id === (int) $project->client_id) {
+                $bids = $project->bids()->with('developer')->orderBy('price')->get();
+            } elseif ($user->role === 'developer') {
+                $myBid = $project->bids()->where('developer_id', $user->id)->first();
+            }
+        }
+
+        return view('projects.show', compact('project', 'bids', 'myBid'));
     }
 
     public function edit(Project $project)

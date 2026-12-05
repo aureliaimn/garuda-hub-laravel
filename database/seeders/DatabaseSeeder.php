@@ -11,11 +11,6 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        User::factory()->create([
-            'name' => 'Admin',
-            'email' => 'admin@garudahub.test',
-            'role' => 'admin',
-        ]);
 
         $clients = User::factory(3)->create(['role' => 'client']);
         $developers = User::factory(4)->create(['role' => 'developer']);
