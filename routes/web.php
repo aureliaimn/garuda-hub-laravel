@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BidController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\RatingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('projects.index'));
@@ -23,6 +24,7 @@ Route::get('/projects', [ProjectController::class, 'index'])->name('projects.ind
 Route::middleware(['auth', 'role:client'])->group(function () {
     Route::resource('projects', ProjectController::class)->except(['index', 'show']);
     Route::post('/bids/{bid}/pick', [BidController::class, 'pick'])->name('bids.pick');
+    Route::post('/projects/{project}/rating', [RatingController::class, 'store'])->name('ratings.store');
 });
 
 Route::middleware(['auth', 'role:developer'])->group(function () {

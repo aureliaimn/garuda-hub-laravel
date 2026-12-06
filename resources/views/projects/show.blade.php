@@ -4,6 +4,7 @@
 @section('content')
     @php
         $isOwner = auth()->check() && (int) auth()->id() === (int) $project->client_id;
+        $acceptedBid = $isOwner ? $bids->firstWhere('status', 'accepted') : null;
     @endphp
 
     <h1>{{ $project->title }}</h1>
@@ -18,8 +19,7 @@
 
     @if ($isOwner)
         <p><a href="{{ route('projects.edit', $project) }}">Edit</a></p>
-        <form method="POST" action="{{ route('projects.destroy', $project) }}"
-              data-confirm="Hapus proyek ini?">
+        <form method="POST" action="{{ route('projects.destroy', $project) }}">
             @csrf
             @method('DELETE')
             <button type="submit">Hapus</button>
@@ -32,14 +32,17 @@
         @forelse ($bids as $bid)
             <div class="card">
                 <strong>{{ $bid->developer->name }}</strong>
+                @if ($bid->developer->ratings_received_count > 0)
+                    · Rating {{ number_format($bid->developer->ratings_received_avg_score, 1) }}/5
+                    ({{ $bid->developer->ratings_received_count }})
+                @endif
                 · Rp {{ number_format($bid->price, 0, ',', '.') }}
                 · {{ $bid->duration_days }} hari
                 · <em>{{ $bid->status }}</em>
                 <p>{!! nl2br(e($bid->proposal)) !!}</p>
 
                 @if ($project->status === 'open' && $bid->status === 'pending')
-                    <form method="POST" action="{{ route('bids.pick', $bid) }}"
-                          data-confirm="Pilih penawaran ini sebagai pemenang?">
+                    <form method="POST" action="{{ route('bids.pick', $bid) }}">
                         @csrf
                         <button type="submit">Pilih pemenang</button>
                     </form>
@@ -86,5 +89,40 @@
 
     @elseif (! auth()->check())
         <p><a href="{{ route('login') }}">Login</a> sebagai developer untuk mengajukan penawaran.</p>
+    @endif
+
+    @if ($project->rating)
+        <h2>Rating Developer</h2>
+        <div class="card">
+            <strong>{{ $project->rating->score }}/5</strong>
+            @if ($project->rating->comment)
+                <p>{!! nl2br(e($project->rating->comment)) !!}</p>
+            @endif
+        </div>
+    @elseif ($isOwner && $project->status === 'closed' && $acceptedBid)
+        <h2>Beri Rating untuk {{ $acceptedBid->developer->name }}</h2>
+        @if ($errors->any())
+            <div class="error">
+                <ul>
+                    @foreach ($errors->all() as $message)
+                        <li>{{ $message }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+        <form method="POST" action="{{ route('ratings.store', $project) }}">
+            @csrf
+            <label>Nilai
+                <select name="score" required>
+                    @foreach ([5, 4, 3, 2, 1] as $n)
+                        <option value="{{ $n }}" @selected((int) old('score') === $n)>{{ $n }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <label>Komentar (opsional)
+                <textarea name="comment" rows="3">{{ old('comment') }}</textarea>
+            </label>
+            <button type="submit">Kirim Rating</button>
+        </form>
     @endif
 @endsection

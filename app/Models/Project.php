@@ -35,4 +35,9 @@ class Project extends Model
     {
         return $query->where('status', 'open')->whereDate('deadline', '>=', today());
     }
+
+    public function rating()
+    {
+        return $this->hasOne(Rating::class);
+    }
 }
