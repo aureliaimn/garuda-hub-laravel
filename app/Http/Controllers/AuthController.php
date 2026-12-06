@@ -17,20 +17,20 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $this->clean($request, ['name']);
+        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:100', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
             'role' => ['required', 'in:client,developer'],
         ]);
 
-        $user = User::create($data);
+        User::create($data);
 
-        Auth::login($user);
-        $request->session()->regenerate();
-
-        return redirect()->route('projects.index');
+        return redirect()
+            ->route('login')
+            ->with('status', 'Pendaftaran berhasil. Silakan masuk.');
     }
 
     public function showLogin()
@@ -40,6 +40,8 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
+        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
+
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
@@ -48,7 +50,9 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
-            return redirect()->intended(route('projects.index'));
+            $home = Auth::user()->role === 'admin' ? route('admin.index') : route('dashboard');
+
+            return redirect()->intended($home)->with('status', 'Selamat datang kembali.');
         }
 
         return back()
@@ -62,6 +66,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect()->route('projects.index')->with('status', 'Anda telah keluar.');
     }
 }

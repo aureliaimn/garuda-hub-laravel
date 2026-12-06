@@ -4,46 +4,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Garuda-Hub')</title>
+    <title>@yield('title', 'Garuda-Hub') - Garuda-Hub</title>
     <style>
-        body { font-family: system-ui, sans-serif; max-width: 900px; margin: 0 auto; padding: 1rem; }
-        nav { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; padding-bottom: .75rem; border-bottom: 1px solid #ddd; margin-bottom: 1.5rem; }
-        nav .spacer { flex: 1; }
-        label { display: block; margin-top: .75rem; }
-        input, select, textarea { width: 100%; padding: .5rem; box-sizing: border-box; }
-        button { margin-top: 1rem; padding: .5rem 1rem; cursor: pointer; }
-        .error { color: #b00020; font-size: .9rem; }
-        .flash { background: #e6f4ea; padding: .5rem 1rem; margin-bottom: 1rem; }
-        .card { border: 1px solid #ddd; padding: .5rem 1rem; margin-bottom: .75rem; border-radius: 6px; }
+        *{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:#f4f6f8;color:#1f2933;line-height:1.5}
+        a{color:#0b5cad;text-decoration:none}a:hover{text-decoration:underline}
+        header{background:#7a1020;color:#fff}header .in{max-width:1000px;margin:auto;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+        header a{color:#fff}header .brand{font-weight:700;font-size:1.3rem;margin-right:auto}
+        main{max-width:1000px;margin:20px auto;padding:0 16px}
+        .card{background:#fff;border-radius:8px;padding:18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+        h1{font-size:1.5rem;margin:0 0 14px}h2{font-size:1.15rem;margin:0 0 10px}
+        label{display:block;margin:10px 0 4px;font-weight:600}
+        input,select,textarea{width:100%;padding:8px;border:1px solid #c5ccd3;border-radius:6px;font:inherit}
+        textarea{min-height:110px}
+        .btn,button{display:inline-block;background:#7a1020;color:#fff;border:0;border-radius:6px;padding:8px 16px;font:inherit;cursor:pointer;margin-top:10px}
+        .btn.sec,button.sec{background:#52606d}.btn.danger,button.danger{background:#b42318}.btn.sm,button.sm{padding:3px 10px;font-size:.85rem}
+        .btn:hover{text-decoration:none;opacity:.9}
+        table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid #e4e7eb;vertical-align:top}th{background:#f0f2f5}
+        td button,td .btn{margin-top:0}
+        .badge{padding:2px 9px;border-radius:12px;font-size:.8rem;color:#fff}.badge.open{background:#1a7f37}.badge.closed{background:#6b7280}.badge.win{background:#b7791f}
+        .flash{padding:10px 14px;border-radius:6px;margin-bottom:14px}.flash.ok{background:#d9f2e0}.flash.err{background:#fde2e0}
+        .error{background:#fde2e0;color:#7a1020;padding:8px 14px;border-radius:6px;margin:10px 0;font-size:.9rem}.error ul{margin:0;padding-left:18px}
+        .muted{color:#6b7280;font-size:.9rem}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+        form.inline{display:inline}form.inline button{margin-top:0}form.inline select{width:auto;padding:3px}
+        .winner{background:#fff8e1}.search{display:flex;gap:8px}.search input{flex:1}.search button{flex:none;margin-top:0}
+        footer{text-align:center;color:#6b7280;font-size:.85rem;margin:30px 0}
     </style>
 </head>
 <body>
-    <nav>
-        <strong>Garuda-Hub</strong>
-        <a href="{{ route('projects.index') }}">Proyek</a>
-        @auth
-            @if (auth()->user()->role === 'client')
-                <a href="{{ route('projects.create') }}">Buat Proyek</a>
-            @endif
-        @endauth
-        <span class="spacer"></span>
-        @auth
-            <span>{{ auth()->user()->name }} ({{ auth()->user()->role }})</span>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" style="margin:0">Logout</button>
-            </form>
+<header><div class="in">
+    <a class="brand" href="{{ route('projects.index') }}">Garuda-Hub</a>
+    <a href="{{ route('projects.index') }}">Proyek</a>
+    @auth
+        @if (auth()->user()->role === 'client')
+            <a href="{{ route('projects.create') }}">Pasang Proyek</a>
+        @endif
+        @if (auth()->user()->role !== 'admin')
+            <a href="{{ route('dashboard') }}">Dasbor</a>
         @else
-            <a href="{{ route('login') }}">Login</a>
-            <a href="{{ route('register') }}">Register</a>
-        @endauth
-    </nav>
-
+            <a href="{{ route('admin.index') }}">Admin</a>
+        @endif
+        <span>{{ auth()->user()->name }} ({{ auth()->user()->role }})</span>
+        <form class="inline" method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button class="sm sec" type="submit">Keluar</button>
+        </form>
+    @else
+        <a href="{{ route('login') }}">Masuk</a>
+        <a href="{{ route('register') }}">Daftar</a>
+    @endauth
+</div></header>
+<main>
     @if (session('status'))
-        <div class="flash">{{ session('status') }}</div>
+        <div class="flash ok">{{ session('status') }}</div>
+    @endif
+    @if (session('error'))
+        <div class="flash err">{{ session('error') }}</div>
     @endif
 
     @yield('content')
-
+</main>
+<footer>Garuda-Hub - aplikasi pembelajaran.</footer>
 </body>
 </html>

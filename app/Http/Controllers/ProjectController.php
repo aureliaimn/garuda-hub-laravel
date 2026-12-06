@@ -7,11 +7,23 @@ use Illuminate\Http\Request;
 
 class ProjectController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $projects = Project::with('client')->withCount('bids')->latest()->get();
+        $q = mb_substr(trim((string) $request->query('q', '')), 0, 100);
 
-        return view('projects.index', compact('projects'));
+        $projects = Project::with('client')
+            ->withCount('bids')
+            ->when($q !== '', function ($query) use ($q) {
+                $like = '%'.addcslashes($q, '\\%_').'%';
+                $query->where(function ($w) use ($like) {
+                    $w->where('title', 'like', $like)
+                      ->orWhere('category', 'like', $like);
+                });
+            })
+            ->latest('id')
+            ->get();
+
+        return view('projects.index', compact('projects', 'q'));
     }
 
     public function create()
@@ -23,30 +35,31 @@ class ProjectController extends Controller
     {
         $data = $this->validated($request, true);
 
-        $project = $request->user()->projects()->create($data);
+        $request->user()->projects()->create($data);
 
         return redirect()
-            ->route('projects.show', $project)
-            ->with('status', 'Proyek berhasil dibuat.');
+            ->route('dashboard')
+            ->with('status', 'Proyek berhasil dipasang.');
     }
 
     public function show(Project $project)
     {
-        $project->load('client')->loadCount('bids');
+        $project->load(['client', 'rating']);
+
+        $bids = $project->bids()
+            ->with(['developer' => fn ($q) => $q->withAvg('ratingsReceived', 'score')->withCount('ratingsReceived')])
+            ->orderBy('price')
+            ->orderBy('id')
+            ->get()
+            ->sortByDesc(fn ($bid) => $bid->status === 'accepted' ? 1 : 0)
+            ->values();
 
         $user = auth()->user();
-        $bids = collect();
-        $myBid = null;
+        $hasBid = ($user && $user->role === 'developer')
+            ? $bids->contains('developer_id', $user->id)
+            : false;
 
-        if ($user) {
-            if ((int) $user->id === (int) $project->client_id) {
-                $bids = $project->bids()->with('developer')->orderBy('price')->get();
-            } elseif ($user->role === 'developer') {
-                $myBid = $project->bids()->where('developer_id', $user->id)->first();
-            }
-        }
-
-        return view('projects.show', compact('project', 'bids', 'myBid'));
+        return view('projects.show', compact('project', 'bids', 'hasBid'));
     }
 
     public function edit(Project $project)
@@ -74,7 +87,7 @@ class ProjectController extends Controller
         $project->delete();
 
         return redirect()
-            ->route('projects.index')
+            ->route('dashboard')
             ->with('status', 'Proyek berhasil dihapus.');
     }
 
@@ -84,7 +97,7 @@ class ProjectController extends Controller
 
         return $request->validate([
             'title' => ['required', 'string', 'max:200'],
-            'description' => ['required', 'string'],
+            'description' => ['required', 'string', 'max:5000'],
             'category' => ['required', 'string', 'max:50'],
             'budget_min' => ['required', 'integer', 'min:0'],
             'budget_max' => ['required', 'integer', 'gte:budget_min'],

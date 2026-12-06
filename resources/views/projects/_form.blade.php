@@ -11,25 +11,31 @@
 @endif
 
 <label>Judul
-    <input type="text" name="title" value="{{ old('title', $p?->title) }}" required>
+    <input type="text" name="title" maxlength="200" value="{{ old('title', $p?->title) }}" required>
 </label>
 
 <label>Deskripsi
-    <textarea name="description" rows="5" required>{{ old('description', $p?->description) }}</textarea>
+    <textarea name="description" maxlength="5000" required>{{ old('description', $p?->description) }}</textarea>
 </label>
 
 <label>Kategori
-    <input type="text" name="category" value="{{ old('category', $p?->category) }}" placeholder="Web, Mobile, UI/UX, Data, IoT" required>
+    <input type="text" name="category" maxlength="50" value="{{ old('category', $p?->category) }}" placeholder="Web, Mobile, Desain, Data, AI..." required>
 </label>
 
-<label>Budget minimum (Rp)
-    <input type="number" name="budget_min" min="0" value="{{ old('budget_min', $p?->budget_min) }}" required>
-</label>
-
-<label>Budget maksimum (Rp)
-    <input type="number" name="budget_max" min="0" value="{{ old('budget_max', $p?->budget_max) }}" required>
-</label>
-
-<label>Batas lelang
-    <input type="date" name="deadline" value="{{ old('deadline', $p?->deadline?->format('Y-m-d')) }}" required>
-</label>
+<div class="row">
+    <div>
+        <label>Budget minimum (Rp)
+            <input type="number" name="budget_min" min="0" value="{{ old('budget_min', $p?->budget_min) }}" required>
+        </label>
+    </div>
+    <div>
+        <label>Budget maksimum (Rp)
+            <input type="number" name="budget_max" min="0" value="{{ old('budget_max', $p?->budget_max) }}" required>
+        </label>
+    </div>
+    <div>
+        <label>Batas lelang
+            <input type="date" name="deadline" value="{{ old('deadline', $p?->deadline?->format('Y-m-d')) }}" required>
+        </label>
+    </div>
+</div>
