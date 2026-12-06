@@ -80,6 +80,8 @@ class ProjectController extends Controller
 
     private function validated(Request $request, bool $isNew): array
     {
+        $this->clean($request, ['title', 'description', 'category']);
+
         return $request->validate([
             'title' => ['required', 'string', 'max:200'],
             'description' => ['required', 'string'],

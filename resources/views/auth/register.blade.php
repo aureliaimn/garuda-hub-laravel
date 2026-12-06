@@ -15,7 +15,7 @@
         </label>
         @error('email') <div class="error">{{ $message }}</div> @enderror
 
-        <label>Password (min. 6 karakter)
+        <label>Password (min. 8 karakter, huruf dan angka)
             <input type="password" name="password" required>
         </label>
         @error('password') <div class="error">{{ $message }}</div> @enderror

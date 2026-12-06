@@ -13,6 +13,8 @@ class BidController extends Controller
     {
         abort_unless($project->isOpen(), 403, 'Proyek ini sudah tidak menerima penawaran.');
 
+        $this->clean($request, ['proposal']);
+
         $data = $request->validate([
             'price' => ['required', 'integer', 'min:1'],
             'duration_days' => ['required', 'integer', 'min:1'],

@@ -19,7 +19,7 @@
     @if ($isOwner)
         <p><a href="{{ route('projects.edit', $project) }}">Edit</a></p>
         <form method="POST" action="{{ route('projects.destroy', $project) }}"
-              onsubmit="return confirm('Hapus proyek ini?')">
+              data-confirm="Hapus proyek ini?">
             @csrf
             @method('DELETE')
             <button type="submit">Hapus</button>
@@ -39,7 +39,7 @@
 
                 @if ($project->status === 'open' && $bid->status === 'pending')
                     <form method="POST" action="{{ route('bids.pick', $bid) }}"
-                          onsubmit="return confirm('Pilih penawaran ini sebagai pemenang?')">
+                          data-confirm="Pilih penawaran ini sebagai pemenang?">
                         @csrf
                         <button type="submit">Pilih pemenang</button>
                     </form>

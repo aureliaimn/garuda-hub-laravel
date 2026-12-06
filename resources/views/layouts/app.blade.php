@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+<!-- NIM: 252410102011 -->
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -43,5 +44,6 @@
     @endif
 
     @yield('content')
+
 </body>
 </html>
