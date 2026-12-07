@@ -1,3 +1,4 @@
+Link Video Penjelasan Operation Go Live : https://youtu.be/dKxaq0XkA00
 # Garuda-Hub (Laravel)
 
 Refactoring sistem lelang proyek IT mahasiswa dari PHP native (`garuda-hub-legacy`) ke Laravel dengan arsitektur MVC dan Eloquent ORM.
